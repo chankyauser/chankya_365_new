@@ -494,7 +494,10 @@ export default function ServicePage() {
           message={success.isHelpRequest ? "आपली मदत विनंती यशस्वीरीत्या नोंदवली आहे." : "आपल्या तक्रारीचा टोकन क्रमांक जतन करा."}
           tokenLabel={success.isHelpRequest ? "मदत विनंती क्रमांक" : "आपला टोकन क्रमांक"}
           viewLabel={success.isHelpRequest ? "मदत विनंती पहा →" : "तक्रारीकडे जा →"}
-          onClose={() => setSuccess(null)}
+          onClose={() => {
+            setSuccess(null);
+            navigate("/dashboard");
+          }}
           onView={() => {
             setSuccess(null);
             navigate("/services/my-applications");

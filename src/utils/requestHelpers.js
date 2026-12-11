@@ -44,13 +44,22 @@ export const getTypeLabel = (item) => TYPE_LABELS[getTypeKey(item)] || "अर�
 export const getCategory = (item) => item.dropdown_value_mar || item.title || item.category || "";
 export const getToken = (item) => item.number || item.token || "";
 export const getPlace = (item) => item.issueAt || item.issue_at || item.address || item.address1 || "";
+export const getAssignee = (item) => {
+  const assignee = item?.assignee;
+  if (!assignee) return "";
+  if (typeof assignee === "string") return assignee;
+  if (typeof assignee === "object") {
+    return [assignee.name, assignee.mobile].filter(Boolean).join(" · ");
+  }
+  return String(assignee);
+};
 
 // स्थितीचा रंग-प्रकार: pending | progress | done | rejected
 export const getTone = (status) => {
   const s = normalize(status);
-  if (["RESOLVED", "CLOSED"].includes(s)) return "done";
-  if (s === "REJECTED") return "rejected";
-  if (["IN_PROGRESS", "REOPENED", "ASSIGNED"].includes(s)) return "progress";
+  if (["RESOLVED", "CLOSED", "कार्यवाही_पूर्ण", "निकाली", "पूर्ण_झाले"].includes(s)) return "done";
+  if (["REJECTED", "नामंजूर"].includes(s)) return "rejected";
+  if (["IN_PROGRESS", "REOPENED", "ASSIGNED", "कार्यवाही_सुरू", "प्रगतीत", "नियुक्त"].includes(s)) return "progress";
   return "pending";
 };
 
