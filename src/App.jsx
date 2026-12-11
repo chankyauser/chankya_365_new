@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ServicePage from "./pages/ServicePage";
+import VisitRequestPage from "./pages/VisitRequestPage";
 
 // सर्व routes इथे आहेत
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
       {/* Citizen (login आवश्यक) */}
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/services/meeting" element={<VisitRequestPage />} />
         <Route path="/services/:type" element={<ServicePage />} />
       </Route>
 
