@@ -2393,6 +2393,12 @@ input:disabled {
 @media (max-width: 640px) {
   .form-card { padding: 18px 15px; border-radius: 16px; }
   .form-head h2 { font-size: 19px; }
+
+  .landing-hero {
+      padding: 14px 3vw 0;
+      border-radius: 10px;
+
+  }
 }
 .applications-query-row {
   display: flex;
