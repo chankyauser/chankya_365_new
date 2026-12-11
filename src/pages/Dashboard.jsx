@@ -3,7 +3,13 @@ import { useSelector } from "react-redux";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import Hero from "../components/Hero";
-import { SERVICES } from "../utils/constants";
+
+const SERVICES = [
+  { key: "complaint", title: "तक्रार / मदतीची विनंती", sub: "आपली समस्या सांगा.", icon: "💬" },
+  { key: "meeting", title: "भेटीची विनंती", sub: "भेटीसाठी वेळ मागा.", icon: "📅" },
+  { key: "opinion", title: "आपले मत कळवा", sub: "सूचना किंवा अनुभव सांगा.", icon: "🤍" },
+  { key: "my-applications", title: "माझे अर्ज", sub: "अर्जाची स्थिती पाहा.", icon: "📄" },
+];
 
 export default function Dashboard() {
   const user = useSelector((s) => s.auth.user);
@@ -12,8 +18,11 @@ export default function Dashboard() {
     <>
       <Header />
       <main className="page narrow">
-        <Hero text={`नमस्कार ${user?.firstName || ""}, आपली अडचण आम्हाला सांगा. मदत करण्यासाठी आम्ही सदैव आपल्या सोबत आहोत.`}>
-          आपल्या लाडक्या नागरिकांच्या समस्या सोडवण्यासाठी <span className="accent">आम्ही येथे आहोत.</span>
+        <Hero
+          className="dashboard-hero"
+          text={`नमस्कार ${user?.firstName || ""}, आम्ही तुमच्या मदतीसाठी सदैव तयार आहोत.`}
+        >
+          आपली अडचण सांगा, <span className="accent">आम्ही मदत करू.</span>
         </Hero>
 
         <section className="section">
