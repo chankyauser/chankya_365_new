@@ -5,7 +5,7 @@ import { getCitizenRequestById } from "../api/requestApi";
 import api from "../api/axios";
 import {
   normalize, formatDate, formatDateTime, getTypeLabel, getCategory,
-  getToken, getPlace, getTone, getStatusLabel,
+  getToken, getPlace, getTone, getStatusLabel, getAssignee,
 } from "../utils/requestHelpers";
 import "./applications.css";
 
@@ -16,7 +16,7 @@ const DEFAULT_STEPS = [
   { title: "कार्यवाही सुरू", text: "संबंधित व्यक्तीकडून कार्यवाही सुरू करण्यात आली." },
   { title: "कार्यवाही पूर्ण", text: "आपल्या अर्जावरील कार्यवाही पूर्ण झाली." },
 ];
-const REACHED = { NEW: 0, SUBMITTED: 0, ASSIGNED: 1, IN_PROGRESS: 2, REOPENED: 2, RESOLVED: 3, CLOSED: 3 };
+const REACHED = { NEW: 0, SUBMITTED: 0, ASSIGNED: 1, IN_PROGRESS: 2, REOPENED: 2, RESOLVED: 3, CLOSED: 3, "कार्यवाही_सुरू": 2, "नियुक्त": 1, "कार्यवाही_पूर्ण": 3, "पूर्ण_झाले": 3 };
 
 const BANNERS = {
   pending: ["अर्ज प्राप्त झाला", "आपला अर्ज तपासणीसाठी प्रलंबित आहे."],
@@ -117,7 +117,7 @@ export default function RequestDetail() {
         <p className="rd-desc">{detail.description || "तपशील उपलब्ध नाही."}</p>
         <div className="rd-grid">
           {nearby && <Info icon="location" label="जवळचे ठिकाण" value={nearby} />}
-          <Info icon="person" label="जबाबदार" value={detail.assignee || "नेमणूक प्रलंबित"} />
+          <Info icon="person" label="जबाबदार" value={getAssignee(detail) || "नेमणूक प्रलंबित"} />
         </div>
       </section>
 
@@ -283,14 +283,14 @@ function AttachmentPreview({ url, name, api: authenticatedApi }) {
 
 // history असल्यास तो वापरा, नाहीतर स्थितीवरून टप्पे बनवा
 function buildSteps(detail) {
-  const raw = detail.statusHistory || detail.history || detail.status_history;
+  const raw = detail.timeline || detail.statusHistory || detail.history || detail.status_history;
   const reached = REACHED[normalize(detail.status)] ?? 0;
 
   if (Array.isArray(raw) && raw.length) {
     const steps = raw.map((e) => ({
-      title: getStatusLabel(e.status),
-      when: formatDateTime(e.date || e.addedDate || e.created_at),
-      text: e.message || e.description,
+      title: getStatusLabel(e.toStatus || e.status),
+      when: formatDateTime(e.at || e.date || e.addedDate || e.created_at),
+      text: e.note || e.message || e.description,
       state: "done",
     }));
     if (reached < 3) {

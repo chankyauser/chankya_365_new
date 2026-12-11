@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Header from "../components/Header";
@@ -13,6 +13,7 @@ import {
   getTypeLabel,
   getCategory,
   getToken,
+  getAssignee,
   getTone,
   getStatusLabel,
 } from "../utils/requestHelpers";
@@ -77,7 +78,7 @@ export default function MyApplications() {
           getToken(item),
           getCategory(item),
           item.description,
-          item.assignee,
+          getAssignee(item),
         ]
           .join(" ")
           .toLowerCase();
@@ -85,9 +86,9 @@ export default function MyApplications() {
       })
       .sort((a, b) => {
         const value = (item) => ({
-          requestType: getTypeLabel(item),
+          requestType: `${getTypeLabel(item)} ${getCategory(item)}`,
           category: getCategory(item),
-          assignee: item.assignee || "",
+          assignee: getAssignee(item),
           token: getToken(item),
           description: item.description || "",
           addedDate: item.addedDate || "",
@@ -101,6 +102,12 @@ export default function MyApplications() {
   const visible = filtered;
   const firstRecord = requests.length ? (page - 1) * PAGE_SIZE + 1 : 0;
   const lastRecord = (page - 1) * PAGE_SIZE + requests.length;
+  const pageCount = totalRecords ? Math.max(1, Math.ceil(totalRecords / PAGE_SIZE)) : null;
+  const pageButtons = pageCount
+    ? pageCount <= 7
+      ? Array.from({ length: pageCount }, (_, index) => index + 1)
+      : [...new Set([1, page - 1, page, page + 1, pageCount].filter((number) => number >= 1 && number <= pageCount))]
+    : [page];
   const statusOptions = [
     ...new Set(requests.map((r) => normalize(r.status)).filter(Boolean)),
   ];
@@ -234,7 +241,7 @@ export default function MyApplications() {
               <div className="ma-card-foot">
                 <span>{formatDate(item.addedDate)}</span>
                 <span className="ma-owner">
-                  {item.assignee && <>जबाबदार: {item.assignee}</>}
+                  {getAssignee(item) && <>जबाबदार: {getAssignee(item)}</>}
                   <i>›</i>
                 </span>
               </div>
@@ -247,11 +254,10 @@ export default function MyApplications() {
                 <tr>
                   <th>अ. क्र.</th>
                   <SortHeader label="प्रकार" field="requestType" sort={sort} onSort={changeSort} />
-                  <SortHeader label="विषय" field="category" sort={sort} onSort={changeSort} />
-                  <SortHeader label="जबाबदार" field="assignee" sort={sort} onSort={changeSort} />
                   <SortHeader label="टोकन" field="token" sort={sort} onSort={changeSort} />
                   <SortHeader label="तपशील" field="description" sort={sort} onSort={changeSort} />
                   <SortHeader label="तारीख" field="addedDate" sort={sort} onSort={changeSort} />
+                  <SortHeader label="जबाबदार" field="assignee" sort={sort} onSort={changeSort} />
                   <SortHeader label="स्थिती" field="status" sort={sort} onSort={changeSort} />
                 </tr>
               </thead>
@@ -264,12 +270,14 @@ export default function MyApplications() {
                     onKeyDown={(event) => event.key === "Enter" && openDetail(item)}
                   >
                     <td>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td>{getTypeLabel(item)}</td>
-                    <td>{getCategory(item) || "—"}</td>
-                    <td>{item.assignee || "—"}</td>
+                    <td className="ma-type-cell">
+                      <span className="ma-type-badge">{getTypeLabel(item)}</span>
+                      <strong>{getCategory(item) || "—"}</strong>
+                    </td>
                     <td className="ma-token">#{getToken(item)}</td>
-                    <td className="ma-description">{item.description || "—"}</td>
+                    <td className="ma-description" title={item.description || ""}>{item.description || "—"}</td>
                     <td>{formatDate(item.addedDate)}</td>
+                    <td>{getAssignee(item) || "—"}</td>
                     <td>
                       <Badge status={item.status} />
                     </td>
@@ -280,16 +288,28 @@ export default function MyApplications() {
           </div>
         )}
 
-        {!loading && (page > 1 || hasNextPage) && (
+        {!loading && requests.length > 0 && (
           <nav className="ma-pagination" aria-label="अर्ज यादी पृष्ठे">
             <span>
-              {firstRecord}–{lastRecord}{totalRecords ? ` पैकी ${totalRecords}` : ""} नोंदी
+              दाखवत आहे {firstRecord} ते {lastRecord}{totalRecords ? ` पैकी ${totalRecords} नोंदी` : " नोंदी"} · प्रति पान {PAGE_SIZE}
             </span>
             <div>
               <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
                 मागील
               </button>
-              <b>पृष्ठ {page}{totalRecords ? ` / ${Math.max(1, Math.ceil(totalRecords / PAGE_SIZE))}` : ""}</b>
+              {pageButtons.map((pageNumber, index) => (
+                <Fragment key={pageNumber}>
+                  {pageCount > 7 && index > 0 && pageNumber - pageButtons[index - 1] > 1 && <span className="ma-page-ellipsis">…</span>}
+                  <button
+                    type="button"
+                    className={pageNumber === page ? "active" : ""}
+                    aria-current={pageNumber === page ? "page" : undefined}
+                    onClick={() => setPage(pageNumber)}
+                  >
+                    {pageNumber}
+                  </button>
+                </Fragment>
+              ))}
               <button type="button" disabled={!hasNextPage} onClick={() => setPage((current) => current + 1)}>
                 पुढील
               </button>

@@ -2729,6 +2729,65 @@ input:disabled {
 .success-close { width: 100%; min-height: 50px; border: 0; border-radius: 15px; font-size: 16px; font-weight: 800; cursor: pointer; }
 .success-view { color: #fff; background: linear-gradient(180deg, #ee8a2b, #d96a0b); box-shadow: 0 5px 14px #d96a0b47; }
 .success-close { color: #7a6857; background: transparent; }
+.header-profile { position: relative; z-index: 60; }
+.profile-trigger {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 2px;
+  border: 2px solid #fff3df;
+  border-radius: 50%;
+  color: #fff;
+  background: #9c4307;
+  box-shadow: 0 3px 10px #71320b30;
+  cursor: pointer;
+}
+.profile-trigger > span,
+.profile-popover-avatar {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e98925, #b94d08);
+  font-size: 17px;
+  font-weight: 800;
+}
+.profile-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 70;
+  width: min(290px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid #ecd9c3;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 14px 38px #42220e2b;
+  animation: profile-pop-in .16s ease-out;
+}
+.profile-popover::before {
+  position: absolute;
+  top: -7px;
+  right: 17px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-top: 1px solid #ecd9c3;
+  border-left: 1px solid #ecd9c3;
+  background: #fff;
+  content: "";
+}
+.profile-popover-user { display: flex; align-items: center; gap: 11px; padding: 3px 2px 13px; }
+.profile-popover-avatar { width: 46px; height: 46px; flex: 0 0 46px; color: #fff; }
+.profile-popover-user > div { display: grid; min-width: 0; gap: 3px; }
+.profile-popover-user strong { overflow: hidden; color: #352719; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-popover-user small { color: #8a7059; font-size: 12px; }
+.profile-logout { display: flex; width: 100%; min-height: 42px; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid #f1ddd1; border-radius: 11px; color: #b53e28; background: #fff8f5; font-size: 14px; font-weight: 800; text-align: left; cursor: pointer; }
+.profile-logout:hover { border-color: #e5b6a5; background: #fff0e9; }
+.profile-logout svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes profile-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 
 /* Complaint and help request form polish */
 .request-page { max-width: 640px; padding-top: 26px; padding-bottom: 30px; }
