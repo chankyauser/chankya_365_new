@@ -25,7 +25,7 @@ export default function Header() {
         <span className="tagline">नागरिकांच्या सेवेसाठी सदैव तत्पर</span>
         {accessToken ? (
           <button className="pill" onClick={() => setConfirmOpen(true)}>
-            {user?.firstName} • लॉगआउट
+            {user?.firstName} {user?.lastName} • लॉगआउट
           </button>
         ) : (
           <Link to="/login" className="pill">लॉगिन</Link>

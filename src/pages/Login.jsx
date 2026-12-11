@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import Hero from "../components/Hero";
 import Field from "../components/Field";
 import { loginWithPassword, loginWithOtp } from "../store/authSlice";
