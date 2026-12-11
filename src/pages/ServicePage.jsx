@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import Select from "react-select";
 import Header from "../components/Header";
 import RequestSuccessModal from "../components/RequestSuccessModal";
@@ -24,6 +24,8 @@ const submitCitizenRequest = async (payload) => {
   }
   return data;
 };
+
+const LocationMap = lazy(() => import("../components/LocationMap"));
 
 const reverseGeocode = async (lat, lon) => {
   const response = await fetch(
@@ -57,7 +59,7 @@ export default function ServicePage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(null);
   const complaint = type === "complaint";
   const requestType = complaint ? "COMPLAINT" : "HELP_REQUEST";
   const categoryGroups = useMemo(
@@ -101,7 +103,7 @@ export default function ServicePage() {
           (item) => item.requestType === requestType,
         );
         if (first) setCategoryId(String(first.categoryId));
-        toast.success(res.message || "प्रकार यशस्वीरीत्या मिळाले");
+        // toast.success(res.message || "प्रकार यशस्वीरीत्या मिळाले");
       })
       .catch((err) => toast.error(err.message || "प्रकार लोड झाले नाहीत"));
   }, [requestType]);
@@ -206,7 +208,16 @@ export default function ServicePage() {
     try {
       const res = await submitCitizenRequest(payload);
       toast.success(res.message || "विनंती यशस्वीरीत्या सादर झाली");
-      setSuccess(res.data?.complaint_number || "");
+      const isHelpRequest = activeRequestType === "HELP_REQUEST";
+      setSuccess({
+        number: isHelpRequest
+          ? res.data?.help_request_number || res.data?.complaint_number
+          : res.data?.complaint_number || res.data?.help_request_number,
+        token: isHelpRequest
+          ? res.data?.help_request_token || res.data?.complaint_token
+          : res.data?.complaint_token || res.data?.help_request_token,
+        isHelpRequest,
+      });
     } catch (err) {
       toast.error(
         err.response?.data?.message || err.message || "विनंती सादर झाली नाही",
@@ -237,12 +248,17 @@ export default function ServicePage() {
       <main className="page narrow request-page">
         <form className="card form-card request-form" onSubmit={submit}>
           <div className="form-head">
-            <h2>{complaint ? "तक्रार नोंदवा" : "मदतीची विनंती"}</h2>
-            <Link to="/dashboard" className="link">
-              ← मागे
-            </Link>
+            <div className="request-heading">
+              <span className="request-heading-icon"><FormIcon name="message" /></span>
+              <div>
+                <small>नागरिक सेवा</small>
+                <h2>{complaint ? "तक्रार आणि मदतीची विनंती" : "मदतीची विनंती"}</h2>
+                <p>आपली माहिती भरून विनंती नोंदवा.</p>
+              </div>
+            </div>
+            <Link to="/dashboard" className="request-back-link">← मागे</Link>
           </div>
-          <Field label="प्रकार" required>
+          <Field label="प्रकार" icon="category" required>
             <Select
               classNamePrefix="request-select"
               inputId="request-category"
@@ -293,16 +309,8 @@ export default function ServicePage() {
               }}
             />
           </Field>
-          <Field label="जवळचे ठिकाण">
-            <div className="input-mic">
-              <input
-                placeholder="उदा. मंदिराजवळ"
-                value={landmark}
-                onChange={(e) => setLandmark(e.target.value)}
-              />
-            </div>
-          </Field>
-          <Field label="तपशील" required>
+          
+          <Field label="तपशील" icon="description" required>
             <textarea
               rows="4"
               placeholder="वर्णन करा"
@@ -311,23 +319,33 @@ export default function ServicePage() {
               required
             />
           </Field>
-          <Field label="समस्या कुठे आहे?" required>
+          <Field label="जवळचे ठिकाण" icon="landmark">
+            <div className="input-mic">
+              <input
+                placeholder="उदा. मंदिराजवळ"
+                value={landmark}
+                onChange={(e) => setLandmark(e.target.value)}
+              />
+            </div>
+          </Field>
+          <Field label="समस्या कुठे आहे?" icon="location" required>
             <button
               type="button"
               className="location-select"
               onClick={() => setPickerOpen(true)}
             >
-              <span>📍</span>
+              <span className="location-pin-icon"><FormIcon name="location" /></span>
               <span className="location-label">
                 {locationText || "नकाशावर ठिकाण निवडण्यासाठी टॅप करा"}
               </span>
               <b>निवडा</b>
             </button>
           </Field>
-          <Field label="">
+          
+          <Field label="फोटो / कागदपत्रे" icon="image">
             <div className="upload-box">
               <label className="upload-button">
-                📷 फाइल जोडा
+                <FormIcon name="image" /> फाइल जोडा
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx"
@@ -398,13 +416,16 @@ export default function ServicePage() {
               रद्द करा
             </button>
             <button className="btn-primary" disabled={busy}>
-              {busy ? "सादर होत आहे..." : "तक्रार सादर करा →"}
+              {busy ? "सादर होत आहे..." : `${activeRequestType === "HELP_REQUEST" ? "मदतीची विनंती" : "तक्रार"} सादर करा →`}
             </button>
           </div>
         </form>
       </main>
       {pickerOpen && (
-        <div className="modal-backdrop">
+        <div
+          className="modal-backdrop map-backdrop"
+          onMouseDown={(e) => e.target === e.currentTarget && setPickerOpen(false)}
+        >
           <section
             className="map-modal"
             role="dialog"
@@ -414,7 +435,9 @@ export default function ServicePage() {
             <div className="form-head">
               <h2 id="map-title">समस्येचे ठिकाण निवडा</h2>
               <button
+                type="button"
                 className="icon-button"
+                aria-label="बंद करा"
                 onClick={() => setPickerOpen(false)}
               >
                 ×
@@ -428,19 +451,12 @@ export default function ServicePage() {
               />
               <button className="btn-soft">शोधा</button>
             </form>
-            <div className="map-frame">
-              {location ? (
-                <iframe
-                  title="नकाशा"
-                  src={`https://maps.google.com/maps?q=${location.lat},${location.lon}&z=16&t=h&output=embed`}
-                />
-              ) : (
-                <iframe
-                  title="नकाशा"
-                  src="https://maps.google.com/maps?q=Panvel%2C%20Maharashtra&z=14&t=h&output=embed"
-                />
-              )}
-            </div>
+            <Suspense fallback={<div className="map-frame map-loading">नकाशा लोड होत आहे...</div>}>
+              <LocationMap
+                location={location}
+                onPick={({ lat, lon }) => updateLocation(lat, lon)}
+              />
+            </Suspense>
             <div className="map-controls">
               <button
                 type="button"
@@ -473,10 +489,14 @@ export default function ServicePage() {
       )}
       {success && (
         <RequestSuccessModal
-          token={success}
-          onClose={() => setSuccess("")}
+          token={success.number || success.token}
+          title={success.isHelpRequest ? "मदत विनंती सादर झाली" : "तक्रार सादर झाली"}
+          message={success.isHelpRequest ? "आपली मदत विनंती यशस्वीरीत्या नोंदवली आहे." : "आपल्या तक्रारीचा टोकन क्रमांक जतन करा."}
+          tokenLabel={success.isHelpRequest ? "मदत विनंती क्रमांक" : "आपला टोकन क्रमांक"}
+          viewLabel={success.isHelpRequest ? "मदत विनंती पहा →" : "तक्रारीकडे जा →"}
+          onClose={() => setSuccess(null)}
           onView={() => {
-            setSuccess("");
+            setSuccess(null);
             navigate("/services/my-applications");
           }}
         />
@@ -485,14 +505,24 @@ export default function ServicePage() {
   );
 }
 
-function Field({ label, required, children }) {
+function Field({ label, icon, required, children }) {
   return (
     <div className="field">
-      <label>
-        {label}
+      <label className="request-field-label">
+        {icon && <span className="request-field-icon"><FormIcon name={icon} /></span>}
+        <span>{label}</span>
         {required && <span className="req"> *</span>}
       </label>
       {children}
     </div>
   );
+}
+
+function FormIcon({ name }) {
+  const props = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (name === "category") return <svg {...props}><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>;
+  if (name === "description") return <svg {...props}><path d="M6 3.5h8l4 4V20H6zM14 3.5V8h4M9 12h6M9 16h6" /></svg>;
+  if (name === "landmark") return <svg {...props}><path d="M3 10h18M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18M12 4l9 5H3z" /></svg>;
+  if (name === "location") return <svg {...props}><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
+  return <svg {...props}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="m4 17 5-4 3 2 3-3 5 5" /></svg>;
 }
