@@ -1,0 +1,6 @@
+# Local environment secrets
+.env
+node_modules
+dist
+
+
