@@ -5,7 +5,25 @@ import toast from "react-hot-toast";
 import Select from "react-select";
 import Header from "../components/Header";
 import RequestSuccessModal from "../components/RequestSuccessModal";
-import { getRequestCategories, submitCitizenRequest } from "../api/requestApi";
+import api from "../api/axios";
+
+const getRequestCategories = async () => {
+  const { data } = await api.get("/citizen/requests/categories");
+  if (data.error || data.statusCode !== 200) {
+    throw new Error(data.message || "वर्ग लोड होऊ शकले नाहीत");
+  }
+  return data;
+};
+
+const submitCitizenRequest = async (payload) => {
+  const { data } = await api.post("/citizen/requests/post_request", payload, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  if (data.error || ![200, 201].includes(data.statusCode)) {
+    throw new Error(data.message || "विनंती सादर झाली नाही");
+  }
+  return data;
+};
 
 const reverseGeocode = async (lat, lon) => {
   const response = await fetch(
