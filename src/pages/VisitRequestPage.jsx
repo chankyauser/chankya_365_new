@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import Select from "react-select";
 import Header from "../components/Header";
 import api from "../api/axios";
 
@@ -16,15 +17,15 @@ const visitStyles = `
 .visit-head h2 { font-size: 23px; color: #2b1b10; }
 .visit-back { color: #b3430a; font-weight: 800; font-size: 17px; text-decoration: none; }
 .visit-form { padding: 0 18px 18px; }
-.visit-field { margin-bottom: 14px; }
-.visit-field label { display: block; margin-bottom: 7px; font-size: 15px; font-weight: 800; color: #33291f; }
+.visit-field { margin-bottom: 15px; }
+.visit-field label { display: block; margin-bottom: 7px; font-size: 18px; font-weight: 800; color: #33291f; }
 .visit-field label span { color: #df2e2e; }
 .visit-field select, .visit-field textarea { width: 100%; border: 1px solid #eadfd4; border-radius: 9px; background: #fff; color: #30271e; outline: none; }
-.visit-field select { height: 48px; padding: 0 12px; font-size: 16px; }
-.visit-field textarea { min-height: 92px; resize: vertical; padding: 12px; font-size: 16px; }
+.visit-field select { height: 48px; padding: 0 13px; font-size: 18px; }
+.visit-field textarea { min-height: 112px; resize: vertical; padding: 13px; font-size: 18px; line-height: 1.55; }
 .visit-field select:focus, .visit-field textarea:focus { border-color: #efa722; box-shadow: 0 0 0 2px #efa72222; }
 .visit-upload { min-height: 112px; border: 1px dashed #e6c8a7; border-radius: 9px; padding: 10px; background: #fff; color: #738096; font-size: 16px; line-height: 1.5; }
-.visit-upload-label { display: inline-block; border: 1px dashed #9b9b9b; border-radius: 8px; padding: 8px 12px; color: #604e3e; cursor: pointer; margin-bottom: 7px; font-weight: 700; }
+.visit-upload-label { display: inline-block; border: 1px dashed #9b9b9b; border-radius: 8px; padding: 8px 12px; color: #604e3e; cursor: pointer; margin-bottom: 7px; font-weight: 700; font-size: 16px; }
 .visit-upload-note { display: block; color: #738096; font-size: 14px; line-height: 1.5; }
 .visit-file { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 8px; padding: 7px; border: 1px solid #e5e1dc; border-radius: 10px; background: #fff; }
 .visit-file-preview, .visit-file-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; border-radius: 7px; background: #fff5e8; object-fit: cover; color: #9d6729; font-size: 22px; }
@@ -35,10 +36,10 @@ const visitStyles = `
 .visit-file-actions label, .visit-file-actions button { border: 0; background: transparent; font-size: 14px; cursor: pointer; }
 .visit-file-actions label { color: #a56615; }
 .visit-file-actions button { color: #df3939; }
-.visit-required { margin: 8px 0 12px; color: #a09a91; font-size: 11px; }
+.visit-required { margin: 8px 0 12px; color: #a09a91; font-size: 14px; }
 .visit-required b { color: #df2e2e; }
 .visit-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #eee7e0; margin: 14px -18px -18px; padding: 12px 18px; }
-.visit-actions button { min-height: 44px; border-radius: 9px; font-weight: 800; cursor: pointer; }
+.visit-actions button { min-height: 44px; border-radius: 9px; font-weight: 800; cursor: pointer; font-size: 17px; }
 .visit-cancel { border: 1px solid #eadfd4; background: #fff; color: #6b5a48; padding: 0 16px; }
 .visit-submit { border: 0; background: linear-gradient(90deg, #f7c86d, #efa722); color: #4a351a; padding: 0 20px; }
 .visit-submit:disabled { opacity: .65; cursor: wait; }
@@ -57,7 +58,7 @@ const visitStyles = `
 .visit-success-actions button { flex: 1; min-height: 44px; border-radius: 9px; font-weight: 800; cursor: pointer; }
 .visit-success-actions .visit-close { border: 1px solid #eadfd4; background: #fff; color: #695946; }
 .visit-success-actions .visit-history { border: 0; background: linear-gradient(90deg, #f8cf70, #eea51c); color: #4a351a; }
-@media (max-width: 640px) { .visit-page { padding: 12px 10px; } .visit-head { padding: 16px 12px 12px; } .visit-head h2 { font-size: 24px; } .visit-form { padding: 0 12px 12px; } .visit-actions { margin: 14px -12px -12px; padding: 12px; } }
+@media (max-width: 640px) { .visit-page { padding: 12px 10px; } .visit-head { padding: 16px 12px 12px; } .visit-head h2 { font-size: 24px; } .visit-form { padding: 0 12px 12px; } .visit-field { margin-bottom: 16px; } .visit-field label { font-size: 18px; } .visit-field textarea { min-height: 112px; } .visit-actions { margin: 14px -12px -12px; padding: 12px; } }
 `;
 
 export default function VisitRequestPage() {
@@ -201,14 +202,40 @@ export default function VisitRequestPage() {
           <form className="visit-form" onSubmit={submitVisit}>
             <div className="visit-field">
               <label htmlFor="visit-purpose">भेटीचा प्रकार <span>*</span></label>
-              <select id="visit-purpose" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required>
-                <option value="">भेटीचा प्रकार निवडा</option>
-                {purposes.map((item) => (
-                  <option key={item.dropdown_id} value={item.dropdown_id}>
-                    {item.dropdown_value_mar || item.dropdown_value}
-                  </option>
-                ))}
-              </select>
+              <Select
+                inputId="visit-purpose"
+                aria-label="भेटीचा प्रकार निवडा"
+                placeholder="भेटीचा प्रकार निवडा"
+                isSearchable={false}
+                options={purposes.map((item) => ({
+                  value: String(item.dropdown_id),
+                  label: item.dropdown_value_mar || item.dropdown_value,
+                }))}
+                value={purposes
+                  .map((item) => ({
+                    value: String(item.dropdown_id),
+                    label: item.dropdown_value_mar || item.dropdown_value,
+                  }))
+                  .find((option) => option.value === categoryId) || null}
+                onChange={(option) => setCategoryId(option?.value || "")}
+                menuPlacement="auto"
+                styles={{
+                  control: (base, state) => ({
+                    ...base,
+                    minHeight: 48,
+                    borderColor: state.isFocused ? "#efa722" : "#eadfd4",
+                    borderRadius: 9,
+                    boxShadow: state.isFocused ? "0 0 0 2px #efa72222" : "none",
+                    fontSize: 18,
+                  }),
+                  option: (base, state) => ({
+                    ...base,
+                    fontSize: 18,
+                    color: "#30271e",
+                    backgroundColor: state.isSelected ? "#ffedcc" : state.isFocused ? "#fff8ed" : "#fff",
+                  }),
+                }}
+              />
             </div>
 
             <div className="visit-field">
@@ -220,10 +247,9 @@ export default function VisitRequestPage() {
               <label>फोटो</label>
               <div className="visit-upload">
                 <label className="visit-upload-label">
-                  <span>📷</span> Add files
+                   📷 फाइल जोडा
                   <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx" multiple hidden onChange={handleFiles} />
                 </label>
-                {/* <small className="visit-upload-note">JPG, PNG, WEBP, PDF or DOC · up to 5 MB · जास्तीत जास्त 3 files</small> */}
                 {files.map(({ file, previewUrl }, index) => (
                   <div className="visit-file" key={`${file.name}-${file.lastModified}-${index}`}>
                     {previewUrl ? (
@@ -279,12 +305,12 @@ export default function VisitRequestPage() {
             <button type="button" className="visit-success-x" aria-label="बंद करा" onClick={closeSuccessAndGoDashboard}>×</button>
             <div className="visit-success-mark">✓</div>
             <h2 id="visit-success-title">भेटीची विनंती पाठवली</h2>
-            <p className="visit-success-sub">कार्यालयात भेटीची मिळाल्याबाबत ही भेट मिळेल हवं हाच दाखवून पाहिले.</p>
+            <p className="visit-success-sub">आपली भेटीची विनंती यशस्वीरीत्या सादर झाली आहे.</p>
             <div className="visit-token">
-              <small>YOUR TOKEN</small>
+              <small>आपला टोकन क्रमांक</small>
               <strong>{success.visit_token || success.token}</strong>
             </div>
-            <div className="visit-date-label"><span>▦</span>वैधतीक भेट</div>
+            <div className="visit-date-label"><span>▦</span>विनंतीची तारीख</div>
             <input className="visit-date" type="text" readOnly value={today} aria-label="आजची तारीख" />
             <div className="visit-success-actions" style={{ marginTop: 12 }}>
               <button type="button" className="visit-close" onClick={closeSuccessAndGoDashboard}>बंद करा</button>
