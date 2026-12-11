@@ -1,0 +1,33 @@
+import api from "./axios";
+
+const CLIENT_ID = Number(import.meta.env.VITE_CLIENT_ID);
+const CLIENT_CODE = import.meta.env.VITE_CLIENT_CODE;
+
+// error मधून मराठी/सर्व्हर message काढा
+export const getErrorMessage = (err) =>
+  err?.response?.data?.message || err?.message || "काहीतरी चूक झाली. पुन्हा प्रयत्न करा.";
+
+// API response मधून data काढा, statusCode 200 नसेल तर error द्या
+const unwrap = async (request) => {
+  const { data } = await request;
+  if (data.statusCode !== 200) throw new Error(data.message);
+  return data;
+};
+
+export const passwordLoginApi = async (mobile, password) => {
+  const res = await unwrap(
+    api.post("/auth/login", { clientCode: CLIENT_CODE, username: mobile, password })
+  );
+  return { ...res.data, message: res.message };
+};
+
+// type = "login" किंवा "register"
+export const sendOtpApi = (mobile, type) =>
+  unwrap(api.post("/auth/register/otp/send", { client_id: CLIENT_ID, mobile, type }));
+
+export const verifyOtpApi = (mobile, otp, type) =>
+  unwrap(api.post("/auth/register/otp/verify", { client_id: CLIENT_ID, mobile, otp, type }));
+
+// TODO: तुमच्या backend चा register endpoint असल्यास URL बदला
+export const registerCitizenApi = (payload) =>
+  unwrap(api.post("/auth/register", { client_id: CLIENT_ID, ...payload }));
